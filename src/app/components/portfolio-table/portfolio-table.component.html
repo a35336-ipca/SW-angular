@@ -1,0 +1,194 @@
+<!-- Barra de ações acima da tabela -->
+<div class="table-toolbar">
+  <div class="toolbar-left">
+    <span class="stock-count">
+      <span class="count-badge">{{ stocks.length }}</span>
+      posições em carteira
+    </span>
+  </div>
+  <div class="toolbar-right">
+    <button class="btn btn-refresh" (click)="onRefresh()" [disabled]="isLoading">
+      <span class="btn-icon" [class.spinning]="isLoading">⟳</span>
+      {{ isLoading ? 'A atualizar...' : 'Atualizar cotações' }}
+    </button>
+  </div>
+</div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" *ngIf="isLoading">
+  <div class="loading-spinner">
+    <div class="spinner-ring"></div>
+    <p>A obter cotações em tempo real...</p>
+  </div>
+</div>
+
+<!-- Tabela principal -->
+<div class="table-wrapper" [class.table-loading]="isLoading">
+  <table class="portfolio-table">
+    <thead>
+      <tr>
+        <th class="col-ticker sortable" (click)="sortBy('ticker')">
+          Ticker <span class="sort-icon">{{ getSortIcon('ticker') }}</span>
+        </th>
+        <th class="col-company sortable" (click)="sortBy('company')">
+          Empresa <span class="sort-icon">{{ getSortIcon('company') }}</span>
+        </th>
+        <th class="col-date sortable" (click)="sortBy('purchaseDate')">
+          Data Compra <span class="sort-icon">{{ getSortIcon('purchaseDate') }}</span>
+        </th>
+        <th class="col-qty sortable" (click)="sortBy('quantity')">
+          QT <span class="sort-icon">{{ getSortIcon('quantity') }}</span>
+        </th>
+        <th class="col-price sortable" (click)="sortBy('purchasePrice')">
+          PU <span class="sort-icon">{{ getSortIcon('purchasePrice') }}</span>
+        </th>
+        <th class="col-invested sortable" (click)="sortBy('totalInvested')">
+          Investido <span class="sort-icon">{{ getSortIcon('totalInvested') }}</span>
+        </th>
+        <th class="col-current-price sortable" (click)="sortBy('currentPrice')">
+          Cotação Atual <span class="sort-icon">{{ getSortIcon('currentPrice') }}</span>
+        </th>
+        <th class="col-current-value sortable" (click)="sortBy('currentValue')">
+          Valor Atual <span class="sort-icon">{{ getSortIcon('currentValue') }}</span>
+        </th>
+        <th class="col-variation sortable" (click)="sortBy('variationPercent')">
+          Variação (%) <span class="sort-icon">{{ getSortIcon('variationPercent') }}</span>
+        </th>
+        <th class="col-actions">Ações</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <!-- Linhas das ações -->
+      <tr
+        *ngFor="let stock of sortedStocks; trackBy: trackByTicker"
+        class="stock-row"
+        [class.row-positive]="stock.variationPercent > 0"
+        [class.row-negative]="stock.variationPercent < 0"
+      >
+        <!-- Ticker -->
+        <td class="col-ticker">
+          <span class="ticker-badge">{{ stock.ticker }}</span>
+        </td>
+
+        <!-- Empresa -->
+        <td class="col-company">
+          <span class="company-name">{{ stock.company }}</span>
+        </td>
+
+        <!-- Data de compra -->
+        <td class="col-date">
+          {{ stock.purchaseDate | date: 'dd/MM/yyyy' }}
+        </td>
+
+        <!-- Quantidade -->
+        <td class="col-qty">
+          {{ stock.quantity | number: '1.0-0' }}
+        </td>
+
+        <!-- Preço unitário de compra -->
+        <td class="col-price">
+          {{ stock.purchasePrice | currency: currency : 'symbol' : '1.2-2' }}
+        </td>
+
+        <!-- Total investido -->
+        <td class="col-invested">
+          {{ stock.totalInvested | currency: currency : 'symbol' : '1.2-2' }}
+        </td>
+
+        <!-- Cotação atual -->
+        <td class="col-current-price">
+          <ng-container *ngIf="!stock.hasError; else errorCell">
+            {{ stock.currentPrice | currency: currency : 'symbol' : '1.2-2' }}
+          </ng-container>
+          <ng-template #errorCell>
+            <span class="error-badge" title="Erro ao obter cotação">N/D</span>
+          </ng-template>
+        </td>
+
+        <!-- Valor atual -->
+        <td class="col-current-value">
+          <ng-container *ngIf="!stock.hasError; else errorCell2">
+            {{ stock.currentValue | currency: currency : 'symbol' : '1.2-2' }}
+          </ng-container>
+          <ng-template #errorCell2>
+            <span class="error-badge">N/D</span>
+          </ng-template>
+        </td>
+
+        <!-- Variação percentual -->
+        <td class="col-variation">
+          <span
+            class="variation-badge"
+            [ngClass]="stock.variationPercent | variationColor"
+          >
+            <span class="variation-arrow">
+              {{ stock.variationPercent > 0 ? '▲' : stock.variationPercent < 0 ? '▼' : '—' }}
+            </span>
+            {{ stock.variationPercent | variationFormat }}
+          </span>
+        </td>
+
+        <!-- Ações (vender e remover) -->
+        <td class="col-actions">
+          <button
+            class="btn-sell"
+            (click)="onSellStock(stock)"
+            title="Vender {{ stock.ticker }}"
+          >
+            💰 Vender
+          </button>
+          <button
+            class="btn-remove"
+            (click)="onRemoveStock(stock.ticker)"
+            title="Remover {{ stock.ticker }} da carteira"
+          >
+            ✕
+          </button>
+        </td>
+      </tr>
+
+      <!-- Linha vazia se não houver ações -->
+      <tr *ngIf="sortedStocks.length === 0 && !isLoading">
+        <td colspan="10" class="empty-state">
+          <div class="empty-content">
+            <span class="empty-icon">📊</span>
+            <p>Sem ações na carteira.</p>
+            <small>Adicione ações através do botão acima.</small>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+
+    <!-- Totais da carteira -->
+    <tfoot *ngIf="summary && sortedStocks.length > 0">
+      <tr class="totals-row">
+        <td colspan="5" class="totals-label">
+          <strong>Total da Carteira</strong>
+        </td>
+        <td class="totals-invested">
+          <strong>{{ summary.totalInvested | currency: currency : 'symbol' : '1.2-2' }}</strong>
+        </td>
+        <td></td>
+        <td class="totals-current">
+          <strong>{{ summary.totalCurrentValue | currency: currency : 'symbol' : '1.2-2' }}</strong>
+        </td>
+        <td class="totals-variation">
+          <span
+            class="variation-badge variation-badge--large"
+            [ngClass]="summary.totalVariationPercent | variationColor"
+          >
+            <span class="variation-arrow">
+              {{ summary.totalVariationPercent > 0 ? '▲' : summary.totalVariationPercent < 0 ? '▼' : '—' }}
+            </span>
+            {{ summary.totalVariationPercent | variationFormat }}
+          </span>
+          <small class="variation-absolute">
+            ({{ summary.totalVariationAbsolute >= 0 ? '+' : '' }}{{ summary.totalVariationAbsolute | currency: currency : 'symbol' : '1.2-2' }})
+          </small>
+        </td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>

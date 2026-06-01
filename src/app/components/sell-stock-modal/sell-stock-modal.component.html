@@ -1,0 +1,126 @@
+<div class="modal-overlay" *ngIf="isOpen" (click)="onOverlayClick($event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title-section">
+        <h2>Vender Ação</h2>
+        <p class="stock-info" *ngIf="selectedStock">
+          {{ selectedStock.ticker }} - {{ selectedStock.company }}
+        </p>
+      </div>
+      <button class="modal-close" (click)="close()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Mensagem de erro -->
+      <div class="error-alert" *ngIf="errorMessage">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <!-- Informações da ação -->
+      <div class="stock-info-box" *ngIf="selectedStock">
+        <div class="info-row">
+          <span class="info-label">Quantidade em carteira:</span>
+          <span class="info-value">{{ selectedStock.quantity | number: '1.0-0' }} ações</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Cotação atual:</span>
+          <span class="info-value" [ngClass]="selectedStock.variationPercent >= 0 ? 'positive' : 'negative'">
+            {{ selectedStock.currentPrice | currency: 'USD' : 'symbol' : '1.2-2' }}
+          </span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Preço de compra (média):</span>
+          <span class="info-value">{{ selectedStock.purchasePrice | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        </div>
+      </div>
+
+      <!-- Linha dupla: Quantidade + Data -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quantity">Quantidade a Vender *</label>
+          <input
+            id="quantity"
+            type="number"
+            min="1"
+            [max]="selectedStock?.quantity || 0"
+            placeholder="Ex: 5"
+            [(ngModel)]="form.quantity"
+            (change)="onQuantityChange()"
+            class="form-control"
+          />
+          <small *ngIf="selectedStock">Máximo: {{ selectedStock.quantity | number: '1.0-0' }}</small>
+        </div>
+
+        <div class="form-group">
+          <label for="saleDate">Data de Venda *</label>
+          <input
+            id="saleDate"
+            type="date"
+            [(ngModel)]="form.saleDate"
+            class="form-control"
+          />
+        </div>
+      </div>
+
+      <!-- Preço de venda -->
+      <div class="form-group">
+        <label for="salePrice">Preço de Venda (por ação) *</label>
+        <div class="input-prefix-wrapper">
+          <span class="input-prefix">$</span>
+          <input
+            id="salePrice"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="0.00"
+            [(ngModel)]="form.salePrice"
+            (change)="onSalePriceChange()"
+            class="form-control form-control--prefixed"
+          />
+        </div>
+      </div>
+
+      <!-- Resumo da transação -->
+      <div class="transaction-summary" *ngIf="form.quantity && form.salePrice">
+        <h3>Resumo da Venda</h3>
+        
+        <div class="summary-row">
+          <span class="summary-label">Quantidade:</span>
+          <span class="summary-value">{{ form.quantity | number: '1.0-0' }} ações</span>
+        </div>
+
+        <div class="summary-row">
+          <span class="summary-label">Preço unitário:</span>
+          <span class="summary-value">{{ form.salePrice | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        </div>
+
+        <div class="summary-row total">
+          <span class="summary-label">Total da venda:</span>
+          <span class="summary-value">{{ totalSaleValue | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        </div>
+
+        <hr />
+
+        <div class="summary-row">
+          <span class="summary-label">Custo base:</span>
+          <span class="summary-value">{{ totalCostBasis | currency: 'USD' : 'symbol' : '1.2-2' }}</span>
+        </div>
+
+        <div class="summary-row" [ngClass]="profitLoss >= 0 ? 'profit' : 'loss'">
+          <span class="summary-label">Ganho / Perda:</span>
+          <span class="summary-value">
+            {{ profitLoss | currency: 'USD' : 'symbol' : '1.2-2' }}
+            <span class="profit-percent">({{ profitLossPercent | number: '1.2-2' }}%)</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-cancel" (click)="close()">Cancelar</button>
+      <button class="btn btn-submit btn-sell" (click)="onSubmit()">
+        ✓ Vender Ação
+      </button>
+    </div>
+  </div>
+</div>

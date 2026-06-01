@@ -1,0 +1,102 @@
+<div class="modal-overlay" *ngIf="isOpen" (click)="onOverlayClick($event)">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Adicionar Ação</h2>
+      <button class="modal-close" (click)="close()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Mensagem de erro -->
+      <div class="error-alert" *ngIf="errorMessage">
+        ⚠️ {{ errorMessage }}
+      </div>
+
+      <!-- Campo Ticker -->
+      <div class="form-group">
+        <label for="ticker">Ticker *</label>
+        <div class="input-button-wrapper">
+          <input
+            id="ticker"
+            type="text"
+            placeholder="Ex: AAPL"
+            [(ngModel)]="form.ticker"
+            (input)="form.ticker = form.ticker?.toUpperCase()"
+            class="form-control"
+            maxlength="10"
+          />
+          <button
+            type="button"
+            class="btn btn-secondary btn-small"
+            (click)="fetchPurchasePrice()"
+            [disabled]="!form.ticker || quoteLoading"
+          >
+            {{ quoteLoading ? 'Buscando...' : 'Buscar preço' }}
+          </button>
+        </div>
+        <small>Símbolo da ação na bolsa (ex: AAPL, MSFT, AMZN)</small>
+      </div>
+
+      <!-- Campo Empresa -->
+      <div class="form-group">
+        <label for="company">Empresa *</label>
+        <input
+          id="company"
+          type="text"
+          placeholder="Ex: Apple Inc."
+          [(ngModel)]="form.company"
+          class="form-control"
+        />
+      </div>
+
+      <!-- Linha dupla: Data + Quantidade -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="purchaseDate">Data de Compra *</label>
+          <input
+            id="purchaseDate"
+            type="date"
+            [(ngModel)]="form.purchaseDate"
+            class="form-control"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="quantity">Quantidade (QT) *</label>
+          <input
+            id="quantity"
+            type="number"
+            min="1"
+            placeholder="Ex: 10"
+            [(ngModel)]="form.quantity"
+            class="form-control"
+          />
+        </div>
+      </div>
+
+      <!-- Preço unitário -->
+      <div class="form-group">
+        <label for="purchasePrice">Preço Unitário (PU) *</label>
+        <div class="input-prefix-wrapper">
+          <span class="input-prefix">$</span>
+          <input
+            id="purchasePrice"
+            type="text"
+            [value]="form.purchasePrice ? (form.purchasePrice | number: '1.2-2') : ''"
+            readonly
+            placeholder="Busque o preço pelo ticker"
+            class="form-control form-control--prefixed"
+          />
+        </div>
+        <small *ngIf="quoteError" class="error-text">{{ quoteError }}</small>
+        <small *ngIf="!quoteError">O valor do PU será preenchido automaticamente pela API.</small>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-cancel" (click)="close()">Cancelar</button>
+      <button class="btn btn-submit" (click)="onSubmit()">
+        Adicionar à Carteira
+      </button>
+    </div>
+  </div>
+</div>

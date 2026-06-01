@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | Stock Watch</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="page-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <span>📈</span>
+        <div>
+          <h1>Stock Watch</h1>
+          <p>Entre para continuar</p>
+        </div>
+      </div>
+
+      <form action="/login" method="POST" class="login-form">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="usuario@exemplo.com" required />
+
+        <label for="password">Senha</label>
+        <input type="password" id="password" name="password" placeholder="Digite sua senha" required minlength="6" />
+
+        <button type="submit">Entrar</button>
+
+        <p class="help-text">
+          Use <strong>usuario@exemplo.com</strong> / <strong>Senha123</strong>
+        </p>
+
+        <p class="error-message" id="errorMessage"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

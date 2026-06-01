@@ -1,0 +1,52 @@
+<div class="summary-grid" *ngIf="summary">
+  <!-- Card: Total Investido -->
+  <div class="summary-card">
+    <div class="card-icon">💰</div>
+    <div class="card-content">
+      <span class="card-label">Total Investido</span>
+      <span class="card-value">
+        {{ summary.totalInvested | currency: currency : 'symbol' : '1.2-2' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Card: Valor Atual -->
+  <div class="summary-card">
+    <div class="card-icon">📈</div>
+    <div class="card-content">
+      <span class="card-label">Valor Atual</span>
+      <span class="card-value">
+        {{ summary.totalCurrentValue | currency: currency : 'symbol' : '1.2-2' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Card: Ganho / Perda absoluta -->
+  <div class="summary-card" [ngClass]="summary.totalVariationAbsolute >= 0 ? 'card-positive' : 'card-negative'">
+    <div class="card-icon">{{ summary.totalVariationAbsolute >= 0 ? '✅' : '⚠️' }}</div>
+    <div class="card-content">
+      <span class="card-label">Ganho / Perda</span>
+      <span class="card-value" [ngClass]="summary.totalVariationAbsolute >= 0 ? 'positive' : 'negative'">
+        {{ summary.totalVariationAbsolute >= 0 ? '+' : '' }}
+        {{ summary.totalVariationAbsolute | currency: currency : 'symbol' : '1.2-2' }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Card: Variação Global -->
+  <div class="summary-card" [ngClass]="summary.totalVariationPercent >= 0 ? 'card-positive' : 'card-negative'">
+    <div class="card-icon">{{ summary.totalVariationPercent >= 0 ? '🚀' : '📉' }}</div>
+    <div class="card-content">
+      <span class="card-label">Variação Global</span>
+      <span class="card-value" [ngClass]="summary.totalVariationPercent >= 0 ? 'positive' : 'negative'">
+        {{ summary.totalVariationPercent >= 0 ? '+' : '' }}
+        {{ summary.totalVariationPercent | number: '1.2-2' }}%
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Data de atualização -->
+<p class="last-updated" *ngIf="lastUpdated">
+  ⏱ Última atualização: {{ lastUpdated }}
+</p>

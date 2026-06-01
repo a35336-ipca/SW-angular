@@ -1,0 +1,135 @@
+<div class="auth-layout" *ngIf="!isAuthenticated">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-icon">📈</div>
+      <div>
+        <h1>StockWatch</h1>
+        <p>Faça login para aceder ao seu portfólio.</p>
+      </div>
+    </div>
+
+    <form class="login-form" (ngSubmit)="login()">
+      <label for="email">Email</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        [(ngModel)]="loginEmail"
+        placeholder="user@email.com"
+        required
+      />
+
+      <label for="password">Palavra-passe</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        [(ngModel)]="loginPassword"
+        placeholder="1234"
+        required
+        minlength="4"
+      />
+
+      <button class="btn-primary" type="submit">Entrar</button>
+
+      <p class="login-help">Use <strong>{{ loginExampleEmail }}</strong> / <strong>{{ loginExamplePassword }}</strong></p>
+      <p class="login-error" *ngIf="loginError">{{ loginError }}</p>
+    </form>
+  </div>
+</div>
+
+<div class="app-shell" *ngIf="isAuthenticated">
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <span class="brand-icon">📊</span>
+      <span class="brand-name">StockWatch</span>
+      <span class="brand-tagline">Carteira de Ações</span>
+    </div>
+    <div class="navbar-actions">
+      <button class="btn-icon-action" (click)="toggleDarkMode()" [title]="isDarkMode ? 'Modo Claro' : 'Modo Escuro'">
+        {{ isDarkMode ? '☀️' : '🌙' }}
+      </button>
+      <button class="btn-icon-action" (click)="triggerImport()" title="Importar carteira JSON">
+        📁
+      </button>
+      <button class="btn-icon-action" (click)="exportPortfolio()" title="Exportar carteira JSON">
+        ⬇️
+      </button>
+      <button class="btn-icon-action" (click)="resetToDefault()" title="Repor carteira original">
+        🔄
+      </button>
+      <button class="btn-add" (click)="openAddModal()">
+        + Adicionar Ação
+      </button>
+      <button class="btn-logout" (click)="logout()">Sair</button>
+      <input
+        #fileInput
+        type="file"
+        accept=".json,application/json"
+        hidden
+        (change)="onFileSelected($event)"
+      />
+    </div>
+  </header>
+
+  <!-- Conteúdo principal -->
+  <main class="main-container">
+
+    <!-- Erro global -->
+    <div class="global-error" *ngIf="hasError">
+      <span>⚠️ {{ errorMessage }}</span>
+      <button (click)="loadPortfolio()">Tentar novamente</button>
+    </div>
+
+    <div class="import-feedback" *ngIf="importMessage || importError">
+      <span [class.success]="importMessage" [class.error]="importError">
+        {{ importMessage || importError }}
+      </span>
+    </div>
+
+    <!-- Cards de sumário -->
+    <section class="section-summary">
+      <app-portfolio-summary
+        [summary]="summary"
+        [currency]="currency"
+        [lastUpdated]="lastUpdated"
+      ></app-portfolio-summary>
+    </section>
+
+    <!-- Tabela da carteira -->
+    <section class="section-table">
+      <div class="section-header">
+        <h2 class="section-title">Posições em Carteira</h2>
+      </div>
+
+      <app-portfolio-table
+        [stocks]="stocks"
+        [summary]="summary"
+        [isLoading]="isLoading"
+        [currency]="currency"
+        (removeStock)="onRemoveStock($event)"
+        (sellStock)="openSellModal($event)"
+        (refreshRequested)="fetchQuotes()"
+      ></app-portfolio-table>
+    </section>
+
+  </main>
+
+  <!-- Modal de adicionar ação -->
+  <app-add-stock-modal
+    #addStockModal
+    (stockAdded)="onStockAdded($event)"
+  ></app-add-stock-modal>
+
+  <!-- Modal de vender ação -->
+  <app-sell-stock-modal
+    #sellStockModal
+    (stockSold)="onStockSold($event)"
+  ></app-sell-stock-modal>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>StockWatch &copy; {{ 2025 }} · Dados fornecidos por <a href="https://finnhub.io" target="_blank">Finnhub</a> · Trabalho académico — Programação Web II</p>
+  </footer>
+</div>

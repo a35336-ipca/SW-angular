@@ -1,0 +1,13 @@
+{
+  "name": "login-page",
+  "version": "1.0.0",
+  "description": "Página de login simples com Node.js, HTML e CSS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-session": "^1.17.4"
+  }
+}

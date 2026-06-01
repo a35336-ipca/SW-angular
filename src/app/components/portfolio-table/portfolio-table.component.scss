@@ -1,0 +1,367 @@
+/* =============================================
+   PORTFOLIO TABLE - Estilos completos
+   ============================================= */
+
+/* --- Toolbar --- */
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.stock-count {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+
+  .count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-color);
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+}
+
+/* --- Botões --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-refresh {
+  background: var(--accent-color);
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-icon {
+    font-size: 1rem;
+    transition: transform 0.6s linear;
+
+    &.spinning {
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* --- Loading --- */
+.loading-overlay {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 0;
+
+  .loading-spinner {
+    text-align: center;
+
+    p {
+      margin-top: 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  }
+}
+
+.spinner-ring {
+  width: 44px;
+  height: 44px;
+  border: 4px solid var(--border-color);
+  border-top-color: var(--accent-color);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+
+/* --- Wrapper da tabela --- */
+.table-wrapper {
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  transition: opacity 0.3s;
+
+  &.table-loading {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+/* --- Tabela principal --- */
+.portfolio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  background: var(--card-bg);
+
+  /* Cabeçalhos */
+  thead tr {
+    background: var(--header-bg);
+    border-bottom: 2px solid var(--border-color);
+  }
+
+  th {
+    padding: 0.85rem 1rem;
+    text-align: right;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    white-space: nowrap;
+
+    &.col-ticker,
+    &.col-company {
+      text-align: left;
+    }
+
+    &.sortable {
+      cursor: pointer;
+      user-select: none;
+
+      &:hover {
+        color: var(--accent-color);
+        background: var(--hover-bg);
+      }
+    }
+  }
+
+  /* Linhas do corpo */
+  tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background 0.15s;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: var(--hover-bg);
+    }
+  }
+
+  td {
+    padding: 0.9rem 1rem;
+    text-align: right;
+    color: var(--text-primary);
+    vertical-align: middle;
+
+    &.col-ticker,
+    &.col-company {
+      text-align: left;
+    }
+  }
+
+  /* Rodapé de totais */
+  tfoot tr {
+    background: var(--footer-bg);
+    border-top: 2px solid var(--border-color);
+
+    td {
+      padding: 1rem;
+      font-size: 0.95rem;
+    }
+  }
+}
+
+/* --- Colunas especiais --- */
+.col-qty { min-width: 60px; }
+.col-date { min-width: 110px; }
+.col-ticker { min-width: 80px; }
+.col-company { min-width: 200px; }
+.col-price, .col-invested, .col-current-price, .col-current-value { min-width: 110px; }
+.col-variation { min-width: 120px; }
+.col-actions { min-width: 140px; text-align: center !important; }
+
+/* --- Ticker badge --- */
+.ticker-badge {
+  display: inline-block;
+  background: var(--ticker-bg);
+  color: var(--ticker-color);
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+}
+
+.company-name {
+  font-weight: 500;
+}
+
+/* --- Badges de variação --- */
+.variation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  white-space: nowrap;
+
+  &.positive {
+    color: var(--positive-color);
+    background: var(--positive-bg);
+  }
+
+  &.negative {
+    color: var(--negative-color);
+    background: var(--negative-bg);
+  }
+
+  &.neutral {
+    color: var(--neutral-color);
+    background: var(--neutral-bg);
+  }
+
+  &--large {
+    font-size: 0.95rem;
+    padding: 5px 12px;
+  }
+
+  .variation-arrow {
+    font-size: 0.75rem;
+  }
+}
+
+.variation-absolute {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Highlight subtil por linha */
+.row-positive {
+  border-left: 3px solid var(--positive-color);
+}
+
+.row-negative {
+  border-left: 3px solid var(--negative-color);
+}
+
+/* --- Botão remover --- */
+.btn-remove {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    color: var(--negative-color);
+    border-color: var(--negative-color);
+    background: var(--negative-bg);
+  }
+}
+
+/* --- Botão vender --- */
+.btn-sell {
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: white;
+  border: none;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+
+  &:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+/* --- Erro --- */
+.error-badge {
+  color: var(--negative-color);
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+/* --- Estado vazio --- */
+.empty-state {
+  text-align: center !important;
+  padding: 3rem !important;
+
+  .empty-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+
+    .empty-icon { font-size: 2.5rem; }
+
+    p {
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    small {
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+  }
+}
+
+/* --- Sort icon --- */
+.sort-icon {
+  margin-left: 4px;
+  opacity: 0.6;
+  font-size: 0.7rem;
+}
+
+/* --- Totals row labels --- */
+.totals-label {
+  text-align: left !important;
+  color: var(--text-primary);
+}
